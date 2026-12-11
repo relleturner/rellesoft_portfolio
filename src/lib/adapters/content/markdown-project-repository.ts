@@ -15,7 +15,17 @@ const MarkdownModuleSchema = z.object({
 	default: z.custom<Component>(
 		(value) => typeof value === 'function',
 		'default export is not a component'
-	)
+	),
+	/** Headings collected by `@mdsvex/plugin-toc`; absent when a document has none. */
+	plugin_data: z
+		.object({
+			toc: z
+				.object({
+					headings: z.array(z.object({ depth: z.number(), id: z.string(), text: z.string() }))
+				})
+				.optional()
+		})
+		.optional()
 });
 
 export interface ContentIssue {
@@ -90,7 +100,10 @@ export class MarkdownProjectRepository implements ProjectRepository {
 
 			entries.set(slug.data, {
 				summary: { ...frontmatter.data, slug: slug.data },
-				Body: parsedModule.data.default
+				Body: parsedModule.data.default,
+				contents: (parsedModule.data.plugin_data?.toc?.headings ?? [])
+					.filter((heading) => heading.depth === 2)
+					.map(({ id, text }) => ({ id, text }))
 			});
 		}
 

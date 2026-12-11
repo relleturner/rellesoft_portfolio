@@ -22,6 +22,16 @@ const HttpsUrlSchema = z
 	.refine((value) => URL.canParse(value), 'must be a valid URL');
 export type HttpsUrl = z.infer<typeof HttpsUrlSchema>;
 
+/**
+ * What the case study's hero plate depicts. `seeded` (the default) is the abstract two-ink
+ * halftone generated from the slug; `card` prints an original trading card, for card projects.
+ */
+const PLATE_MOTIFS = ['seeded', 'card'] as const;
+
+const PlateSchema = z.strictObject({
+	motif: z.enum(PLATE_MOTIFS).default('seeded')
+});
+
 const LinkSchema = z.strictObject({
 	label: z.string().min(1),
 	href: HttpsUrlSchema
@@ -42,6 +52,8 @@ export const ProjectFrontmatterSchema = z
 		links: z.array(LinkSchema).default([]),
 		/** Lower sorts first. Ties fall back to year (newest first), then title. */
 		order: z.number().int().default(100),
+		/** Hero plate override, e.g. `plate: { motif: card }`. Omit for the seeded plate. */
+		plate: PlateSchema.default({ motif: 'seeded' }),
 		draft: z.boolean().default(false)
 	})
 	.refine((project) => project.status === 'coming-soon' || project.stack.length > 0, {

@@ -44,6 +44,33 @@ describe('MarkdownProjectRepository', () => {
 		expect(await repo.get('../etc/passwd')).toBeUndefined();
 	});
 
+	it('lists the second-level headings as contents, and none when there are none', async () => {
+		const repo = new MarkdownProjectRepository(
+			{
+				'/x/kiln.md': {
+					...mod({}),
+					plugin_data: {
+						toc: {
+							headings: [
+								{ depth: 2, id: 'shape', text: 'Shape' },
+								{ depth: 3, id: 'detail', text: 'Detail' },
+								{ depth: 2, id: 'what-it-does', text: 'What it does' }
+							]
+						}
+					}
+				},
+				'/x/bare.md': mod({})
+			},
+			published
+		);
+
+		expect((await repo.get('kiln'))?.contents).toEqual([
+			{ id: 'shape', text: 'Shape' },
+			{ id: 'what-it-does', text: 'What it does' }
+		]);
+		expect((await repo.get('bare'))?.contents).toEqual([]);
+	});
+
 	it('hides drafts unless asked to include them', async () => {
 		const modules = { '/x/wip.md': mod({ draft: true }), '/x/done.md': mod({}) };
 
