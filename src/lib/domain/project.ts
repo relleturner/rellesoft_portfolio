@@ -27,7 +27,6 @@ export type HttpsUrl = z.infer<typeof HttpsUrlSchema>;
  * halftone generated from the slug; `card` prints an original trading card, for card projects.
  */
 const PLATE_MOTIFS = ['seeded', 'card'] as const;
-export type PlateMotif = (typeof PLATE_MOTIFS)[number];
 
 const PlateSchema = z.strictObject({
 	motif: z.enum(PLATE_MOTIFS).default('seeded')

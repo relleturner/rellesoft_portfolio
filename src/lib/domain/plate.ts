@@ -25,13 +25,13 @@ const DARKEST = TINTS.length - 1;
 
 /** Classic angles: black at 45°, the spot ink a third of the way round. */
 type ScreenAngle = 15 | 45 | 75;
-export type DotShape = 'round' | 'square' | 'line';
+type DotShape = 'round' | 'square' | 'line';
 
-export interface DiscBand {
+interface DiscBand {
 	readonly r: number;
 	readonly level: number;
 }
-export interface StripeBand {
+interface StripeBand {
 	readonly x: number;
 	readonly width: number;
 	readonly level: number;
