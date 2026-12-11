@@ -41,7 +41,7 @@ describe('Plate', () => {
 	it('prints the seeded halftone by default and a card when the record asks', async () => {
 		const seeded = await plate('system');
 		expect(seeded.press()?.dataset.motif).toBe('seeded');
-		seeded.screen.unmount();
+		await seeded.screen.unmount();
 
 		const card = await plate('system', true);
 		expect(card.press()?.dataset.motif).toBe('card');

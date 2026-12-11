@@ -33,7 +33,7 @@
 		{/if}
 	</p>
 
-	{#if issue && (issue.previous || issue.next)}
+	{#if issue && (issue.previous ?? issue.next) !== undefined}
 		<ul class="flex items-baseline gap-4 tabular-nums">
 			{#if issue.previous}
 				<li>

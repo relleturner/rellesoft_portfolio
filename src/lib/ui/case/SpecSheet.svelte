@@ -27,20 +27,18 @@
 			.map((entry) => document.getElementById(entry.id))
 			.filter((heading): heading is HTMLElement => heading !== null);
 		if (headings.length === 0) return () => undefined;
-		const passed = new Set<Element>();
+		/** Per heading: has the reader reached it? */
+		const passed = headings.map(() => false);
 		const observer = new IntersectionObserver(
 			(records) => {
 				for (const record of records) {
-					// Above the band: read. Below it: not yet.
-					if (record.boundingClientRect.top < (record.rootBounds?.top ?? 0) + 1) {
-						passed.add(record.target);
-					} else if (!record.isIntersecting) {
-						passed.delete(record.target);
-					} else {
-						passed.add(record.target);
-					}
+					const at = headings.indexOf(record.target as HTMLElement);
+					// In the band, or above it: reached. Below it: not yet.
+					passed[at] =
+						record.isIntersecting ||
+						record.boundingClientRect.top < (record.rootBounds?.top ?? 0) + 1;
 				}
-				current = headings.findLast((heading) => passed.has(heading))?.id;
+				current = headings[passed.lastIndexOf(true)]?.id;
 			},
 			{ rootMargin: '0px 0px -66% 0px' }
 		);
