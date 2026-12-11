@@ -10,6 +10,8 @@ links:
   - label: Server source
     href: https://github.com/relleturner/mpls-dashboard-server
 order: 45
+plate:
+  motif: city
 ---
 
 <script>

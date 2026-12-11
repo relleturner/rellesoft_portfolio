@@ -5,27 +5,39 @@
 	assistive technology; the page states the same facts in text.
 
 	It prints once, when first on screen: black goes down, the acid pass drops into (near) register,
-	a roller sweeps the sheet, the numeral lands. Transform and opacity only. Without motion, without
-	script, or on paper, the plate is simply there, finished.
+	a roller sweeps the sheet, the numeral lands. Transform and opacity only (and stroke-dash, to
+	draw a line in). Without motion, without script, or on paper, the plate is simply there,
+	finished.
+
+	A record that names a subject (`plate: { motif: … }`) prints it over the same furniture: each
+	motif is a component in `./plate/`, built from the shared build-in classes declared below
+	(`ink`, `drop`, `pop`, `rise`, `draw`, with delays `d1`–`d8` and `stagger`). A motif with a
+	gentle loop marks it `loop`; it runs only while the plate is on screen, the tab is visible and
+	motion is welcome (`data-live`), and never on paper.
 -->
 <script lang="ts">
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { usePreferences } from '#lib/di/context.ts';
 	import {
-		CARD_ART_HEIGHT,
-		CARD_ART_WIDTH,
-		CARD_HEIGHT,
-		CARD_WIDTH,
 		PLATE_HEIGHT,
 		PLATE_PITCH,
 		PLATE_WIDTH,
 		TINTS,
 		plateFor,
-		type PlateCard,
-		type PlateField,
 		type PlateScreen,
 		type PlateSource
 	} from '#lib/domain/plate.ts';
+	import Browser from './plate/Browser.svelte';
+	import Cartridges from './plate/Cartridges.svelte';
+	import City from './plate/City.svelte';
+	import Field from './plate/Field.svelte';
+	import Gate from './plate/Gate.svelte';
+	import MarkProof from './plate/MarkProof.svelte';
+	import Schema from './plate/Schema.svelte';
+	import SignalField from './plate/SignalField.svelte';
+	import TradingCard from './plate/TradingCard.svelte';
+	import Transit from './plate/Transit.svelte';
+	import World from './plate/World.svelte';
 
 	interface Props {
 		source: PlateSource;
@@ -38,10 +50,17 @@
 	const uid = $props.id();
 	const preferences = usePreferences();
 	const plate = $derived(plateFor(source));
+	const subject = $derived(plate.subject);
 	const still = $derived($preferences.motion === 'reduce' || prefersReducedMotion.current);
+	/** Motifs with a gentle loop: RepO₂'s pulses and the LRT's trains. */
+	const loops = $derived(subject?.motif === 'signal' || subject?.motif === 'transit');
 
 	/** Set once the plate has printed. Never unset: a plate does not un-print when scrolled away. */
 	let inked = $state(false);
+	/** Whether the plate is on screen now, and whether the tab is visible: a loop needs both. */
+	let seen = $state(false);
+	let shown = $state(true);
+	const live = $derived(loops && inked && seen && shown && !still);
 
 	function press(element: Element): () => void {
 		if (still) {
@@ -57,15 +76,31 @@
 			{ threshold: 0.25 }
 		);
 		observer.observe(element);
+		if (!loops) {
+			return () => {
+				observer.disconnect();
+			};
+		}
+
+		// A loop also needs to know when the plate leaves the screen and when the tab is hidden.
+		const watch = new IntersectionObserver(([entry]) => {
+			seen = entry?.isIntersecting === true;
+		});
+		watch.observe(element);
+		const visibility = () => {
+			shown = document.visibilityState === 'visible';
+		};
+		visibility();
+		document.addEventListener('visibilitychange', visibility);
 		return () => {
 			observer.disconnect();
+			watch.disconnect();
+			document.removeEventListener('visibilitychange', visibility);
 		};
 	}
 
 	const half = PLATE_PITCH / 2;
 	const levels = TINTS.map((tint, level) => ({ level, r: tint * PLATE_PITCH })).slice(1);
-	const centre = { x: PLATE_WIDTH / 2, y: PLATE_HEIGHT / 2 };
-	const card = { x: -CARD_WIDTH / 2, y: -CARD_HEIGHT / 2 };
 
 	/** Colour bar: solids and tints of each ink, then the two overprinted. */
 	const PATCHES = [
@@ -118,194 +153,6 @@
 	{/each}
 {/snippet}
 
-{#snippet field(id: string, ink: 'k' | 'a', of: PlateField, width: number, height: number)}
-	{#if of.shape === 'disc'}
-		{#each of.bands as band, index (index)}
-			{#if band.level > 0}
-				<circle cx={of.cx} cy={of.cy} r={band.r} fill="url(#{id}-{ink}{band.level})" />
-			{:else}
-				<circle cx={of.cx} cy={of.cy} r={band.r} class="fill-canvas" />
-			{/if}
-		{/each}
-	{:else}
-		{@const span = Math.hypot(width, height)}
-		<g transform="rotate({of.angle} {width / 2} {height / 2}) translate({width / 2} 0)">
-			{#each of.bands as band, index (index)}
-				{#if band.level > 0}
-					<rect
-						x={band.x}
-						y={height / 2 - span / 2}
-						width={band.width}
-						height={span}
-						fill="url(#{id}-{ink}{band.level})"
-					/>
-				{/if}
-			{/each}
-		</g>
-	{/if}
-{/snippet}
-
-<!--
-	An original trading card, printed as a proof: a halftone shadow, a rounded card, a name bar, an
-	art window holding its own small duotone, stat bars, rule lines and a set number, the outline
-	printed again in acid off register, and a foil sheen on the card alone. No real game's frame.
--->
-{#snippet tradingCard(id: string, of: PlateCard)}
-	<rect width={PLATE_WIDTH} height={PLATE_HEIGHT} fill="url(#{id}-k1)" class="ink ink-key" />
-	<g transform="translate({centre.x} {centre.y}) rotate({of.tilt})">
-		<g class="ink card-in">
-			<rect
-				x={card.x + 18}
-				y={card.y + 20}
-				width={CARD_WIDTH}
-				height={CARD_HEIGHT}
-				rx="22"
-				fill="url(#{id}-k4)"
-			/>
-			<rect
-				x={card.x}
-				y={card.y}
-				width={CARD_WIDTH}
-				height={CARD_HEIGHT}
-				rx="22"
-				class="fill-canvas stroke-ink"
-				stroke-width="3"
-			/>
-			<rect
-				x={card.x + 14}
-				y={card.y + 14}
-				width={CARD_WIDTH - 28}
-				height={CARD_HEIGHT - 28}
-				rx="12"
-				fill="none"
-				class="stroke-ink"
-				stroke-width="1.2"
-			/>
-
-			<rect x="-144" y="-212" width="288" height="34" rx="6" class="blend fill-acid" />
-			<rect x="-144" y="-212" width="288" height="34" rx="6" fill="none" class="stroke-ink" />
-			<text x="-134" y="-189" font-size="17" font-weight="700" class="fill-on-acid font-mono">
-				{source.slug.toUpperCase()}
-			</text>
-			{#if source.number !== undefined}
-				<text x="134" y="-190" font-size="12" text-anchor="end" class="fill-on-acid font-mono">
-					No. {source.number}
-				</text>
-			{/if}
-
-			<g transform="translate(-144 -168)">
-				<clipPath id="{id}-art">
-					<rect width={CARD_ART_WIDTH} height={CARD_ART_HEIGHT} />
-				</clipPath>
-				<g clip-path="url(#{id}-art)">
-					<rect width={CARD_ART_WIDTH} height={CARD_ART_HEIGHT} class="fill-canvas" />
-					{@render field(id, 'k', of.art.key, CARD_ART_WIDTH, CARD_ART_HEIGHT)}
-					<g
-						transform="translate({(plate.register.dx / 3).toFixed(1)} {(
-							plate.register.dy / 3
-						).toFixed(1)})"
-						class="blend"
-					>
-						{@render field(id, 'a', of.art.spot, CARD_ART_WIDTH, CARD_ART_HEIGHT)}
-					</g>
-				</g>
-				<rect
-					width={CARD_ART_WIDTH}
-					height={CARD_ART_HEIGHT}
-					fill="none"
-					class="stroke-ink"
-					stroke-width="1.5"
-				/>
-			</g>
-
-			<rect
-				x="-144"
-				y="38"
-				width="288"
-				height="22"
-				fill="none"
-				class="stroke-ink"
-				stroke-width="0.8"
-			/>
-			<text x="-136" y="53" font-size="10" class="fill-ink font-mono">
-				SET {source.number ?? '00'}/{String(source.of ?? 0).padStart(2, '0')} · {source.year}
-			</text>
-			<path d="M128 43l6 6-6 6-6-6z" class="blend fill-acid stroke-ink" stroke-width="0.8" />
-
-			{#each of.stats as stat, index (index)}
-				<rect
-					x="-144"
-					y={74 + index * 22}
-					width="40"
-					height="9"
-					class="fill-ink"
-					fill-opacity="0.7"
-				/>
-				<rect
-					x="-92"
-					y={74 + index * 22}
-					width={(236 * stat).toFixed(1)}
-					height="9"
-					class="blend fill-acid"
-				/>
-				<rect
-					x="-92"
-					y={74 + index * 22}
-					width="236"
-					height="9"
-					fill="none"
-					class="stroke-ink"
-					stroke-width="0.8"
-				/>
-			{/each}
-
-			{#each [0.94, 0.88, 0.6] as line, index (index)}
-				<rect
-					x="-144"
-					y={170 + index * 11}
-					width={288 * line}
-					height="3"
-					class="fill-ink"
-					fill-opacity="0.35"
-				/>
-			{/each}
-			<text x="-144" y="216" font-size="9" class="fill-ink font-mono">RS·{plate.run}</text>
-			<text x="144" y="216" font-size="9" text-anchor="end" class="fill-ink font-mono">
-				{source.year}
-			</text>
-		</g>
-
-		<g transform="translate({plate.register.dx} {plate.register.dy})">
-			<rect
-				x={card.x}
-				y={card.y}
-				width={CARD_WIDTH}
-				height={CARD_HEIGHT}
-				rx="22"
-				fill="none"
-				stroke-width="3"
-				class="ink ink-spot blend stroke-acid"
-			/>
-		</g>
-
-		<clipPath id="{id}-card">
-			<rect x={card.x} y={card.y} width={CARD_WIDTH} height={CARD_HEIGHT} rx="22" />
-		</clipPath>
-		<g clip-path="url(#{id}-card)" class="foil">
-			<g class="sheen">
-				<rect
-					x="-120"
-					y="-320"
-					width="150"
-					height="640"
-					transform="rotate(24)"
-					fill="url(#{id}-foil)"
-				/>
-			</g>
-		</g>
-	</g>
-{/snippet}
-
 {#snippet registration(className: string)}
 	<svg viewBox="-10 -10 20 20" class={['size-[18px] overflow-visible', className]}>
 		<g fill="none" stroke-width="0.9" class="stroke-ink">
@@ -329,15 +176,16 @@
 	class="press relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 lg:grid-cols-12 lg:gap-x-6"
 	aria-hidden="true"
 	data-plate={plate.run}
-	data-motif={plate.card ? 'card' : 'seeded'}
+	data-motif={subject?.motif ?? 'seeded'}
 	data-inked={inked ? '' : undefined}
+	data-live={live ? '' : undefined}
 	data-still={still ? '' : undefined}
 	{@attach press}
 >
 	<div
 		class={[
 			'frame crop-marks relative col-start-1 row-start-1 aspect-[4/3] md:aspect-[16/9] lg:col-[5/span_8] lg:aspect-[2/1]',
-			plate.card ? 'print:aspect-[2/1]' : 'print:aspect-[3/1]'
+			subject ? 'print:aspect-[2/1]' : 'print:aspect-[3/1]'
 		]}
 	>
 		{@render registration('absolute -top-7 left-1/2 -translate-x-1/2')}
@@ -349,7 +197,7 @@
 			<defs>
 				{@render screen(uid, 'k', plate.key)}
 				{@render screen(uid, 'a', plate.spot)}
-				{#if plate.card}
+				{#if subject}
 					<linearGradient id="{uid}-foil" x1="0" y1="0" x2="1" y2="0">
 						<stop offset="0" class="foil-aero" stop-opacity="0" />
 						<stop offset="0.35" class="foil-aero" stop-opacity="0.45" />
@@ -359,15 +207,45 @@
 					</linearGradient>
 				{/if}
 			</defs>
-			{#if plate.card}
-				{@render tradingCard(uid, plate.card)}
+			{#if subject?.motif === 'card'}
+				<TradingCard id={uid} of={subject} {plate} {source} />
+			{:else if subject?.motif === 'signal'}
+				<SignalField id={uid} of={subject} {plate} />
+			{:else if subject?.motif === 'world'}
+				<World id={uid} of={subject} {plate} />
+			{:else if subject?.motif === 'gate'}
+				<Gate id={uid} of={subject} {plate} />
+			{:else if subject?.motif === 'city'}
+				<City id={uid} of={subject} {plate} />
+			{:else if subject?.motif === 'transit'}
+				<Transit id={uid} of={subject} {plate} />
+			{:else if subject?.motif === 'cartridges'}
+				<Cartridges id={uid} of={subject} {plate} />
+			{:else if subject?.motif === 'browser'}
+				<Browser id={uid} of={subject} {plate} />
+			{:else if subject?.motif === 'schema'}
+				<Schema id={uid} of={subject} {plate} />
+			{:else if subject?.motif === 'mark'}
+				<MarkProof id={uid} of={subject} {plate} />
 			{:else}
 				<g class="ink ink-key">
-					{@render field(uid, 'k', plate.key.field, PLATE_WIDTH, PLATE_HEIGHT)}
+					<Field
+						id={uid}
+						ink="k"
+						field={plate.key.field}
+						width={PLATE_WIDTH}
+						height={PLATE_HEIGHT}
+					/>
 				</g>
 				<g transform="translate({plate.register.dx} {plate.register.dy})">
 					<g class="ink ink-spot blend">
-						{@render field(uid, 'a', plate.spot.field, PLATE_WIDTH, PLATE_HEIGHT)}
+						<Field
+							id={uid}
+							ink="a"
+							field={plate.spot.field}
+							width={PLATE_WIDTH}
+							height={PLATE_HEIGHT}
+						/>
 					</g>
 				</g>
 			{/if}
@@ -429,7 +307,7 @@
 	.key-ink {
 		fill: var(--color-ink);
 	}
-	.blend {
+	.press :global(.blend) {
 		mix-blend-mode: var(--ink-blend);
 	}
 	.numeral {
@@ -448,18 +326,65 @@
 	.foil-acid {
 		stop-color: var(--color-acid);
 	}
-	.sheen {
+
+	/*
+	 * The build-in classes every motif shares. None of them may sit on an element that also carries
+	 * a `transform` attribute: a CSS transform replaces it. Wrap the element in a positioned group.
+	 *   ink   fades in;          drop  falls into place;   pop  grows from its centre;
+	 *   rise  grows up from its foot;                     draw  strokes itself in (give it
+	 *         `pathLength="1"` and `stroke-dasharray="1"`).
+	 * `d1`–`d8` hold an element (and its children) back by steps of 110 ms; children of `stagger`
+	 * follow one another 45 ms apart where the browser knows `sibling-index()`.
+	 */
+	.press :global(.sheen) {
 		transition: transform 900ms var(--ease-snap) 520ms;
 	}
-	.ink,
+	.press :global(:is(.ink, .drop, .pop, .rise, .draw)),
 	.numeral,
 	.patch,
 	.slug {
 		transition:
 			opacity 320ms var(--ease-snap),
-			transform 460ms var(--ease-snap);
+			transform 460ms var(--ease-snap),
+			stroke-dashoffset 900ms var(--ease-snap);
+		transition-delay: var(--d, 0ms);
 	}
-	.ink-spot {
+	.press :global(:is(.pop, .rise)) {
+		transform-box: fill-box;
+		transform-origin: 50% 50%;
+	}
+	.press :global(.rise) {
+		transform-origin: 50% 100%;
+	}
+	.press :global(.d1) {
+		--d: 110ms;
+	}
+	.press :global(.d2) {
+		--d: 220ms;
+	}
+	.press :global(.d3) {
+		--d: 330ms;
+	}
+	.press :global(.d4) {
+		--d: 440ms;
+	}
+	.press :global(.d5) {
+		--d: 550ms;
+	}
+	.press :global(.d6) {
+		--d: 660ms;
+	}
+	.press :global(.d7) {
+		--d: 770ms;
+	}
+	.press :global(.d8) {
+		--d: 880ms;
+	}
+	.press :global(.stagger > *) {
+		transition-delay: var(--d, 0ms);
+		transition-delay: calc(var(--d, 0ms) + (sibling-index() - 1) * 45ms);
+	}
+	.press :global(.ink-spot) {
 		transition-delay: 140ms;
 	}
 	.numeral {
@@ -498,21 +423,30 @@
 	 * the press and with motion allowed. Everywhere else the starting state never applies.
 	 */
 	@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-		.press:not([data-inked]) .ink,
+		.press:not([data-inked]) :global(:is(.ink, .drop, .pop, .rise)),
 		.press:not([data-inked]) .patch,
 		.press:not([data-inked]) .slug {
 			opacity: 0;
 		}
-		.press:not([data-inked]) .ink-key {
+		.press:not([data-inked]) :global(.ink-key) {
 			transform: translateY(-18px);
 		}
-		.press:not([data-inked]) .ink-spot {
+		.press:not([data-inked]) :global(.ink-spot) {
 			transform: translate(64px, -30px);
 		}
-		.press:not([data-inked]) .card-in {
+		.press:not([data-inked]) :global(.drop) {
 			transform: translateY(-40px);
 		}
-		.press:not([data-inked]) .sheen {
+		.press:not([data-inked]) :global(.pop) {
+			transform: scale(0.3);
+		}
+		.press:not([data-inked]) :global(.rise) {
+			transform: scaleY(0);
+		}
+		.press:not([data-inked]) :global(.draw) {
+			stroke-dashoffset: 1;
+		}
+		.press:not([data-inked]) :global(.sheen) {
 			transform: translateX(-380px);
 		}
 		.press:not([data-inked]) .numeral {
@@ -537,18 +471,32 @@
 		}
 	}
 
-	.press[data-still] :is(.ink, .numeral, .patch, .slug, .sheen) {
+	/* A motif's loop holds still unless the plate is on screen, the tab is visible and motion is on. */
+	.press :global(.loop) {
+		animation-play-state: paused;
+	}
+	.press[data-live] :global(.loop) {
+		animation-play-state: running;
+	}
+
+	.press[data-still] :global(:is(.ink, .drop, .pop, .rise, .draw, .sheen)),
+	.press[data-still] :is(.numeral, .patch, .slug) {
 		transition: none;
 	}
 
 	@media print {
-		.press :is(.ink, .numeral, .patch, .slug) {
+		.press :global(:is(.ink, .drop, .pop, .rise, .draw)),
+		.press :is(.numeral, .patch, .slug) {
 			opacity: 1 !important;
 			transform: none !important;
+			stroke-dashoffset: 0 !important;
 			transition: none !important;
 		}
+		.press :global(.loop) {
+			animation: none !important;
+		}
 		.roller,
-		.foil {
+		.press :global(.foil) {
 			display: none;
 		}
 	}

@@ -84,18 +84,19 @@ describe('plateFor', () => {
 
 	it("prints a card only when the record asks for one, with the seeded plate's furniture", () => {
 		const seeded = plateFor(source({ slug: 'tc4c', status: 'shipped' }));
-		expect(seeded.card).toBeUndefined();
+		expect(seeded.subject).toBeUndefined();
 
 		const card = plateFor(source({ slug: 'tc4c', status: 'shipped', plate: { motif: 'card' } }));
 		expect(card.run).toBe(seeded.run);
 		expect(card.register).toEqual(seeded.register);
 		expect(card.slugLine).toEqual(seeded.slugLine);
-		expect(card.card).toBeDefined();
+		expect(card.subject?.motif).toBe('card');
 	});
 
 	it('tilts every card a little, never square and never steep, with stats on a 0–1 scale', () => {
 		for (const slug of ['tc4c', 'repo2', 'kiln', 'game-jams', 'a', 'b', 'c']) {
-			const card = plateFor(source({ slug, plate: { motif: 'card' } })).card;
+			const subject = plateFor(source({ slug, plate: { motif: 'card' } })).subject;
+			const card = subject?.motif === 'card' ? subject : undefined;
 			expect(Math.abs(card?.tilt ?? 0)).toBeGreaterThanOrEqual(3);
 			expect(Math.abs(card?.tilt ?? 99)).toBeLessThanOrEqual(7);
 			expect(card?.stats).toHaveLength(4);
@@ -105,6 +106,35 @@ describe('plateFor', () => {
 			}
 			expect(card?.art.spot.kind).not.toBe(card?.art.key.kind);
 		}
+	});
+
+	it("keeps TC4C's card exactly as it was first printed", () => {
+		const tc4c = {
+			...projectFixture({
+				slug: 'tc4c',
+				status: 'shipped',
+				year: 2024,
+				stack: [
+					'React',
+					'Vite',
+					'Tailwind CSS',
+					'Redux Toolkit',
+					'Motion',
+					'Express',
+					'Node.js',
+					'MongoDB'
+				],
+				plate: { motif: 'card' }
+			}),
+			number: '04',
+			of: 10
+		};
+		const plate = plateFor(tc4c);
+		expect(plate.run).toBe('43C4');
+		// The snapshot was taken before the plate learned other motifs; the card has not moved.
+		const { motif, ...card } = plate.subject ?? { motif: undefined };
+		expect(motif).toBe('card');
+		expect(card).toMatchSnapshot();
 	});
 
 	it('leaves the catalogue number off when the project has none', () => {

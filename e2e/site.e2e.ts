@@ -9,7 +9,11 @@ const ROUTES = [
 	'/work/tc4c',
 	'/work/doorhunter',
 	'/work/mpls-dashboard',
-	'/work/portfolio-v2'
+	'/work/portfolio-v2',
+	'/work/gatehouse',
+	'/work/lrt-visualizer',
+	'/work/game-jams',
+	'/work/portfolio-v1'
 ] as const;
 
 function collectConsoleErrors(page: Page): string[] {
@@ -208,6 +212,39 @@ test.describe('case study as an issue', () => {
 
 		await page.getByRole('navigation', { name: 'Turn the page' }).locator('a[rel="prev"]').click();
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText(title?.trim() ?? '');
+	});
+
+	test('every case study prints its own subject on the plate', async ({ page }) => {
+		const subjects = {
+			repo2: 'signal',
+			doorhunter: 'world',
+			gatehouse: 'gate',
+			tc4c: 'card',
+			'mpls-dashboard': 'city',
+			'lrt-visualizer': 'transit',
+			'game-jams': 'cartridges',
+			'portfolio-v1': 'browser',
+			'portfolio-v2': 'schema',
+			'rellesoft-portfolio': 'mark'
+		} as const;
+		for (const [slug, motif] of Object.entries(subjects)) {
+			await page.goto(`/work/${slug}`);
+			await expect(page.locator('.press')).toHaveAttribute('data-motif', motif);
+		}
+	});
+
+	test('a looping plate holds still under reduced motion and on paper', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/work/lrt-visualizer');
+		const press = page.locator('.press');
+		await expect(press).toHaveAttribute('data-inked', '');
+		await expect(press).not.toHaveAttribute('data-live', '');
+		const running = await page
+			.locator('.press .loop')
+			.evaluateAll((loops) =>
+				loops.filter((loop) => getComputedStyle(loop).animationName !== 'none')
+			);
+		expect(running).toHaveLength(0);
 	});
 
 	test('the plate prints at once, with no build-in, under reduced motion', async ({ page }) => {

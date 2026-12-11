@@ -6,6 +6,8 @@ year: 2026
 stack: [Kotlin, Ktor, PostgreSQL, MCP, React Three Fiber]
 tags: [agentic]
 order: 20
+plate:
+  motif: world
 ---
 
 <script>

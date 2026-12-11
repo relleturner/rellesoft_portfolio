@@ -8,6 +8,8 @@ links:
   - label: Source
     href: https://github.com/relleturner/rellsoft-portfolio
 order: 75
+plate:
+  motif: schema
 ---
 
 <script>

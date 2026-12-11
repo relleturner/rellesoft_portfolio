@@ -24,9 +24,27 @@ export type HttpsUrl = z.infer<typeof HttpsUrlSchema>;
 
 /**
  * What the case study's hero plate depicts. `seeded` (the default) is the abstract two-ink
- * halftone generated from the slug; `card` prints an original trading card, for card projects.
+ * halftone generated from the slug. Every other motif prints the project's own object as a riso
+ * proof over the same furniture (see `domain/plate/`): `card` an original trading card, `signal`
+ * a field of session pulses, `world` islands with doors on them, `gate` an archway between a room
+ * and its mirror, `city` counters over a street grid, `transit` a two-line diagram, `cartridges`
+ * two game cartridges, `browser` a one-page site in a window, `schema` a document schema beside
+ * the blog it rendered, and `mark` this site's own mark.
  */
-const PLATE_MOTIFS = ['seeded', 'card'] as const;
+const PLATE_MOTIFS = [
+	'seeded',
+	'card',
+	'signal',
+	'world',
+	'gate',
+	'city',
+	'transit',
+	'cartridges',
+	'browser',
+	'schema',
+	'mark'
+] as const;
+export type PlateMotif = (typeof PLATE_MOTIFS)[number];
 
 const PlateSchema = z.strictObject({
 	motif: z.enum(PLATE_MOTIFS).default('seeded')

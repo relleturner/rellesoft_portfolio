@@ -9,6 +9,8 @@ links:
   - label: Source
     href: https://github.com/relleturner/rellesoft_portfolio
 order: 900
+plate:
+  motif: mark
 ---
 
 <script>

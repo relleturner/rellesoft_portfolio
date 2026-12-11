@@ -10,6 +10,8 @@ links:
   - label: Source
     href: https://github.com/relleturner/terrell-turner-portfolio-v1
 order: 70
+plate:
+  motif: browser
 ---
 
 A single page in four sections (home, about, projects and skills, contact), written in vanilla

@@ -6,6 +6,8 @@ year: 2026
 stack: [Kotlin, Matrix, Svelte 5, Vite]
 tags: [agentic]
 order: 30
+plate:
+  motif: gate
 ---
 
 <script>
