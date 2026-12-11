@@ -1,0 +1,116 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`plateFor > keeps TC4C's card exactly as it was first printed 1`] = `
+{
+  "art": {
+    "key": {
+      "bands": [
+        {
+          "level": 0,
+          "r": 214.1,
+        },
+        {
+          "level": 1,
+          "r": 190.3,
+        },
+        {
+          "level": 2,
+          "r": 166.5,
+        },
+        {
+          "level": 3,
+          "r": 142.7,
+        },
+        {
+          "level": 4,
+          "r": 118.9,
+        },
+        {
+          "level": 4,
+          "r": 95.2,
+        },
+        {
+          "level": 5,
+          "r": 71.4,
+        },
+        {
+          "level": 6,
+          "r": 47.6,
+        },
+        {
+          "level": 7,
+          "r": 23.8,
+        },
+      ],
+      "cx": 172.7,
+      "cy": 98.3,
+      "kind": "sun",
+      "shape": "disc",
+    },
+    "spot": {
+      "angle": -28,
+      "bands": [
+        {
+          "level": 0,
+          "width": 35.3,
+          "x": -174.2,
+        },
+        {
+          "level": 1,
+          "width": 35.3,
+          "x": -139.3,
+        },
+        {
+          "level": 1,
+          "width": 35.3,
+          "x": -104.5,
+        },
+        {
+          "level": 2,
+          "width": 35.3,
+          "x": -69.7,
+        },
+        {
+          "level": 3,
+          "width": 35.3,
+          "x": -34.8,
+        },
+        {
+          "level": 3,
+          "width": 35.3,
+          "x": 0,
+        },
+        {
+          "level": 4,
+          "width": 35.3,
+          "x": 34.8,
+        },
+        {
+          "level": 5,
+          "width": 35.3,
+          "x": 69.7,
+        },
+        {
+          "level": 5,
+          "width": 35.3,
+          "x": 104.5,
+        },
+        {
+          "level": 6,
+          "width": 35.3,
+          "x": 139.3,
+        },
+      ],
+      "kind": "ramp",
+      "shape": "stripe",
+    },
+  },
+  "stats": [
+    0.735,
+    0.9540000000000001,
+    0.258,
+    0.875,
+  ],
+  "tilt": -4.3,
+}
+`;

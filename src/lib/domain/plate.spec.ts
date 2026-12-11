@@ -107,6 +107,32 @@ describe('plateFor', () => {
 		}
 	});
 
+	it("keeps TC4C's card exactly as it was first printed", () => {
+		const tc4c = {
+			...projectFixture({
+				slug: 'tc4c',
+				status: 'shipped',
+				year: 2024,
+				stack: [
+					'React',
+					'Vite',
+					'Tailwind CSS',
+					'Redux Toolkit',
+					'Motion',
+					'Express',
+					'Node.js',
+					'MongoDB'
+				],
+				plate: { motif: 'card' }
+			}),
+			number: '04',
+			of: 10
+		};
+		const plate = plateFor(tc4c);
+		expect(plate.run).toBe('43C4');
+		expect(plate.card).toMatchSnapshot();
+	});
+
 	it('leaves the catalogue number off when the project has none', () => {
 		const plate = plateFor({ ...projectFixture({ slug: 'kiln' }), number: undefined });
 		expect(plate.slugLine[0]).toBe('KILN');
