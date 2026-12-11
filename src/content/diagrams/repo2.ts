@@ -2,13 +2,14 @@ import { defineDiagram } from '#lib/domain/diagram.ts';
 
 /**
  * RepO₂, as its public README describes it. Only what the README states: no hostnames, ports or
- * deployment details belong in this repository.
+ * deployment details belong in this repository. The README's desktop wallpaper is left out: it is
+ * built but never shipped (ADR 0005).
  */
 export const repo2 = defineDiagram({
 	id: 'repo2',
 	title: 'RepO₂: from an agent session to the signal field',
 	description:
-		'Coding agents on the host report sessions through a passive hook to the observer, which records them without launching a model. The Garden reads a read-only copy of that record, salts, delays and obfuscates it, and serves the public signal to the front door, the desktop wallpaper and link-preview cards.',
+		'Coding agents on the host report sessions through a passive hook to the observer, which records them without launching a model. The Garden reads a read-only copy of that record, salts, delays and obfuscates it, and serves the public signal to the front door and to link-preview cards.',
 	layers: [
 		{ id: 'host', label: 'On the host' },
 		{ id: 'capture', label: 'Capture' },
@@ -25,8 +26,7 @@ export const repo2 = defineDiagram({
 		{ id: 'record', label: 'Observer record', detail: 'all workspaces', layer: 'record' },
 		{ id: 'copy', label: 'Read-only copy', detail: 'kept current', layer: 'record' },
 		{ id: 'garden', label: 'Garden', detail: 'salt · delay · obfuscate', layer: 'signal' },
-		{ id: 'front-door', label: 'Front door', detail: 'the signal field', layer: 'surfaces' },
-		{ id: 'wallpaper', label: 'Desktop wallpaper', detail: 'Wallpaper Engine', layer: 'surfaces' },
+		{ id: 'front-door', label: 'Front door', detail: 'signal.rellesoft.com', layer: 'surfaces' },
 		{ id: 'cards', label: 'Link cards', detail: 'PNG drawn from a seed', layer: 'surfaces' }
 	],
 	edges: [
@@ -38,7 +38,6 @@ export const repo2 = defineDiagram({
 		{ from: 'record', to: 'copy', kind: 'read', label: 'copied, read-only' },
 		{ from: 'copy', to: 'garden', kind: 'read', label: 'read by the signal engine' },
 		{ from: 'garden', to: 'front-door', kind: 'call', label: '/api/signal' },
-		{ from: 'garden', to: 'wallpaper', kind: 'call', label: 'through a token door' },
 		{ from: 'garden', to: 'cards', kind: 'call', label: 'link-preview PNG' }
 	],
 	facts: [
