@@ -1,7 +1,7 @@
 import { flushSync } from 'svelte';
 
 /** True unless the visitor asked for less motion, here (preferences) or in their OS. */
-function motionAllowed(root: HTMLElement = document.documentElement): boolean {
+export function motionAllowed(root: HTMLElement = document.documentElement): boolean {
 	return (
 		root.dataset.motion !== 'reduce' && !matchMedia('(prefers-reduced-motion: reduce)').matches
 	);

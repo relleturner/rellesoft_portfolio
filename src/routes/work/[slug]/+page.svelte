@@ -1,11 +1,23 @@
+<!--
+	A case study, set as one issue of the index: a running head, the generated hero plate, the title,
+	a specification sheet that sticks in the margin on wide screens, the write-up, and a folio that
+	turns the page to the issues either side.
+-->
 <script lang="ts">
-	import ExternalLink from '#lib/ui/ExternalLink.svelte';
-	import StatusMark from '#lib/ui/StatusMark.svelte';
+	import Folio from '#lib/ui/case/Folio.svelte';
+	import { turnPagesInOrder } from '#lib/ui/case/page-turn.ts';
+	import Plate from '#lib/ui/case/Plate.svelte';
+	import ReadingBar from '#lib/ui/case/ReadingBar.svelte';
+	import RunningHead from '#lib/ui/case/RunningHead.svelte';
+	import SpecSheet from '#lib/ui/case/SpecSheet.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const Body = $derived(data.Body);
 	const project = $derived(data.project);
+	const issue = $derived(data.issue);
+
+	turnPagesInOrder(() => data.issue?.sequence ?? []);
 </script>
 
 <svelte:head>
@@ -13,71 +25,114 @@
 	<meta name="description" content={project.summary} />
 </svelte:head>
 
-<article>
-	<header class="shell">
-		<div class="cols gap-y-8 border-b border-ink pt-12 pb-12 lg:pt-16">
-			<div class="relative col-span-4 [--num:clamp(9rem,30vw,22rem)] md:col-span-6 lg:col-span-8">
-				{#if data.number}
-					<p class="relative z-10 font-mono text-xs tracking-wider text-accent uppercase">
-						No. {data.number}
-						<span class="text-muted">/ {String(data.of).padStart(2, '0')}</span>
-					</p>
-					<!--
-						The catalogue number as a poster: acid ink, overprinted by the title below. It is an
-						ornament (the number is stated in text just above), drawn as generated content so it
-						is not part of the document's text.
-					-->
-					<span
-						aria-hidden="true"
-						data-num={data.number}
-						class="pointer-events-none absolute top-5 -left-[0.03em] riso-ink text-(length:--num) leading-[0.8] font-black tracking-[-0.04em] stretch-condensed tabular-nums select-none before:content-[attr(data-num)] print:hidden"
-					></span>
-				{/if}
-				<h1
-					class={[
-						'relative text-statement font-black tracking-tight uppercase stretch-wide',
-						data.number ? 'mt-[calc(var(--num)*0.5)] print:mt-3' : 'mt-3'
-					]}
-				>
-					{project.title}
-				</h1>
-				<p class="mt-6 max-w-[40rem] text-xl text-muted">{project.summary}</p>
-			</div>
+<ReadingBar />
 
-			<dl
-				class="col-span-4 grid grid-cols-[6rem_1fr] self-end border-t border-ink font-mono text-xs md:col-span-6 lg:col-span-4"
+<article class="case-sheet">
+	<header class="shell">
+		<RunningHead {issue} />
+
+		<div class="pt-14 lg:pt-16 print:pt-6">
+			{#key project.slug}
+				<Plate
+					source={{ ...project, number: issue?.number, of: issue?.of }}
+					agentic={project.tags.includes('agentic')}
+				/>
+			{/key}
+		</div>
+
+		<div class="border-b border-ink pt-10 pb-12 lg:pt-12 print:pt-4 print:pb-6">
+			<h1
+				class="max-w-[22ch] text-[clamp(2.5rem,6.4vw,6.5rem)] leading-[0.92] font-black tracking-tight text-balance uppercase stretch-wide"
 			>
-				<dt class="border-b border-line py-2 text-muted">Year</dt>
-				<dd class="border-b border-line py-2 tabular-nums">{project.year}</dd>
-				<dt class="border-b border-line py-2 text-muted">Status</dt>
-				<dd class="border-b border-line py-2"><StatusMark status={project.status} /></dd>
-				{#if project.stack.length > 0}
-					<dt class="border-b border-line py-2 text-muted">Stack</dt>
-					<dd class="border-b border-line py-2">{project.stack.join(' · ')}</dd>
-				{/if}
-				{#if project.tags.includes('agentic')}
-					<dt class="border-b border-line py-2 text-muted">Built</dt>
-					<dd class="border-b border-line py-2">Agentically, with coding agents</dd>
-				{/if}
-				{#if project.links.length > 0}
-					<dt class="py-2 text-muted">Links</dt>
-					<dd class="py-2">
-						<ul class="flex flex-wrap gap-x-4 gap-y-1">
-							{#each project.links as link (link.href)}
-								<li><ExternalLink href={link.href}>{link.label} ↗</ExternalLink></li>
-							{/each}
-						</ul>
-					</dd>
-				{/if}
-			</dl>
+				{project.title}
+			</h1>
+			<p class="mt-6 max-w-[42rem] text-xl text-pretty text-muted">{project.summary}</p>
 		</div>
 	</header>
 
-	<div class="shell py-16">
-		<div
-			class="case-body prose max-w-none prose-themed prose-headings:font-semibold prose-headings:stretch-wide prose-a:underline-offset-4 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none"
-		>
-			<Body />
+	<div class="shell">
+		<div class="sheet py-12 lg:py-16">
+			<SpecSheet {project} contents={data.contents} />
+			<div
+				class="sheet-body case-body prose mt-14 max-w-none prose-themed xl:mt-0 prose-headings:font-semibold prose-headings:stretch-wide prose-a:underline-offset-4 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none"
+			>
+				<Body />
+			</div>
 		</div>
 	</div>
+
+	<Folio {issue} />
 </article>
+
+<style>
+	/*
+	 * Wide screens: the specification sheet takes the left margin and the measure moves over to
+	 * meet it, leaving a right margin for notes. Anything that breaks out of the measure (figures,
+	 * diagrams, pull quotes) spans the measure and that margin.
+	 */
+	@media (min-width: 80rem) {
+		.sheet {
+			display: grid;
+			grid-template-columns: 17rem minmax(0, 1fr);
+			column-gap: 3rem;
+		}
+		.sheet-body {
+			grid-template-columns:
+				[full-start content-start] minmax(0, 40rem)
+				[content-end] minmax(0, 1fr)
+				[full-end];
+		}
+	}
+
+	/* Turning the page: the sheet slides off one way and the next slides in from the other. */
+	.case-sheet {
+		view-transition-name: case-sheet;
+	}
+	:global(::view-transition-old(case-sheet)),
+	:global(::view-transition-new(case-sheet)) {
+		animation-duration: 260ms;
+		animation-timing-function: var(--ease-snap);
+		animation-fill-mode: both;
+	}
+	:global(:root[data-turn='forward']::view-transition-old(case-sheet)) {
+		animation-name: case-turn-away-left;
+	}
+	:global(:root[data-turn='forward']::view-transition-new(case-sheet)) {
+		animation-name: case-turn-in-right;
+	}
+	:global(:root[data-turn='back']::view-transition-old(case-sheet)) {
+		animation-name: case-turn-away-right;
+	}
+	:global(:root[data-turn='back']::view-transition-new(case-sheet)) {
+		animation-name: case-turn-in-left;
+	}
+	@keyframes -global-case-turn-away-left {
+		to {
+			opacity: 0;
+			transform: translateX(-6%);
+		}
+	}
+	@keyframes -global-case-turn-away-right {
+		to {
+			opacity: 0;
+			transform: translateX(6%);
+		}
+	}
+	@keyframes -global-case-turn-in-right {
+		from {
+			opacity: 0;
+			transform: translateX(6%);
+		}
+	}
+	@keyframes -global-case-turn-in-left {
+		from {
+			opacity: 0;
+			transform: translateX(-6%);
+		}
+	}
+	@media print {
+		.case-sheet {
+			view-transition-name: none;
+		}
+	}
+</style>

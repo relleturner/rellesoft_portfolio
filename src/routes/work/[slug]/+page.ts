@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { appContainer } from '#lib/di/container.ts';
+import { issuePosition } from '#lib/domain/issue.ts';
 import { buildIndex } from '#lib/domain/project-index.ts';
 import type { EntryGenerator, PageLoad } from './$types';
 
@@ -11,6 +12,11 @@ export const load: PageLoad = async ({ params }) => {
 	const entry = await projects.get(params.slug);
 	if (entry === undefined) error(404, 'Project not found');
 	const index = buildIndex(await projects.list());
-	const number = index.find((candidate) => candidate.project.slug === entry.summary.slug)?.number;
-	return { project: entry.summary, number, of: index.length, Body: entry.Body };
+	return {
+		project: entry.summary,
+		Body: entry.Body,
+		contents: entry.contents,
+		/** Undefined only for a draft outside the published index. */
+		issue: issuePosition(index, entry.summary.slug)
+	};
 };
