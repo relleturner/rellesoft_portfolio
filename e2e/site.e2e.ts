@@ -1,7 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const ROUTES = ['/', '/work', '/work/repo2', '/work/rellesoft-portfolio', '/work/tc4c'] as const;
+const ROUTES = [
+	'/',
+	'/work',
+	'/work/repo2',
+	'/work/rellesoft-portfolio',
+	'/work/tc4c',
+	'/work/doorhunter'
+] as const;
 
 function collectConsoleErrors(page: Page): string[] {
 	const errors: string[] = [];
@@ -174,4 +181,64 @@ test('overprinted headings are announced once, not twice', async ({ page }) => {
 	await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('RelleSoft');
 	await page.goto('/work');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Index');
+});
+
+test.describe('case study as an issue', () => {
+	test('the plate is ornament, and the running head says where the issue sits', async ({
+		page
+	}) => {
+		await page.goto('/work/repo2');
+		const plate = page.locator('.press');
+		await expect(plate).toHaveAttribute('aria-hidden', 'true');
+		await expect(plate).toHaveAttribute('data-inked', '');
+		await expect(page.getByRole('navigation', { name: 'Issue' })).toContainText(/No\. \d\d/);
+	});
+
+	test('turning the page moves to the next issue, and back', async ({ page }) => {
+		await page.goto('/work/repo2');
+		const title = await page.getByRole('heading', { level: 1 }).textContent();
+		const folio = page.getByRole('navigation', { name: 'Turn the page' });
+		const next = folio.locator('a[rel="next"]');
+		const nextTitle = (await next.locator('span').last().textContent())?.trim() ?? '';
+		await next.click();
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(nextTitle);
+		await expect(page.locator('.press')).toHaveAttribute('data-inked', '');
+
+		await page.getByRole('navigation', { name: 'Turn the page' }).locator('a[rel="prev"]').click();
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(title?.trim() ?? '');
+	});
+
+	test('the plate prints at once, with no build-in, under reduced motion', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/work/tc4c');
+		await expect(page.locator('.press')).toHaveAttribute('data-still', '');
+		await expect(page.locator('.press')).toHaveAttribute('data-inked', '');
+	});
+
+	test('the contents list links to the write-up sections', async ({ page, isMobile }) => {
+		await page.goto('/work/repo2');
+		const contents = page.getByRole('navigation', { name: 'Contents' });
+		const first = contents.getByRole('link').first();
+		const target = await first.getAttribute('href');
+		expect(target).toMatch(/^#/);
+		await expect(page.locator(target ?? '#missing')).toHaveCount(1);
+		if (!isMobile) {
+			await first.click();
+			await expect(first).toHaveAttribute('aria-current', 'location');
+		}
+	});
+
+	test('on paper the plate is finished and still, and the reading bar and folio stay on screen', async ({
+		page
+	}) => {
+		await page.goto('/work/tc4c');
+		await page.emulateMedia({ media: 'print' });
+		await expect(page.locator('.press')).toBeVisible();
+		await expect(page.locator('[data-reading-bar]')).toBeHidden();
+		await expect(page.getByRole('navigation', { name: 'Turn the page' })).toBeHidden();
+		const unfinished = await page
+			.locator('.press .ink')
+			.evaluateAll((layers) => layers.filter((layer) => getComputedStyle(layer).opacity !== '1'));
+		expect(unfinished).toHaveLength(0);
+	});
 });
