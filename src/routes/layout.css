@@ -1,0 +1,459 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/martian-mono/wdth.css';
+@plugin '@tailwindcss/typography';
+
+/*
+ * Direction: Swiss Index, with Live Systems diagrams (docs/adr/0003-visual-direction.md).
+ * Achromatic, one signal accent, hairline rules, a visible 12-column grid. Status colours exist
+ * only for diagrams and status marks, and never carry meaning without a glyph and a word.
+ */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+	--font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Martian Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+
+	--color-canvas: light-dark(oklch(0.985 0 0), oklch(0.17 0 0));
+	--color-surface: light-dark(oklch(0.955 0 0), oklch(0.22 0 0));
+	--color-ink: light-dark(oklch(0.17 0 0), oklch(0.97 0 0));
+	--color-muted: light-dark(oklch(0.47 0 0), oklch(0.72 0 0));
+	--color-line: light-dark(oklch(0.88 0 0), oklch(0.3 0 0));
+	--color-line-strong: light-dark(oklch(0.62 0 0), oklch(0.5 0 0));
+	/*
+	 * Acid Aero (ADR 0004). `acid` is the neon spot ink, used as a fill under black type; it is too
+	 * light to be text on paper, so `accent` is its text-safe shade (and the ink itself on dark).
+	 */
+	--color-acid: oklch(0.91 0.235 127);
+	--color-on-acid: oklch(0.17 0 0);
+	--color-accent: light-dark(oklch(0.47 0.16 140), oklch(0.91 0.235 127));
+	--color-on-accent: light-dark(oklch(0.985 0 0), oklch(0.17 0 0));
+	/* Aero: the glossy aqua of 2000s optimism, for stickers, orbs and glass. */
+	--color-aero: oklch(0.78 0.12 215);
+
+	/* Diagram and status semantics. Always paired with a glyph and a label. */
+	--color-packet: light-dark(oklch(0.62 0.2 135), oklch(0.91 0.235 127));
+	--color-ok: light-dark(oklch(0.5 0.13 155), oklch(0.74 0.14 155));
+	--color-warn: light-dark(oklch(0.55 0.13 70), oklch(0.8 0.13 75));
+	--color-fail: light-dark(oklch(0.52 0.2 25), oklch(0.72 0.17 25));
+
+	--ease-snap: cubic-bezier(0.2, 0, 0, 1);
+
+	/* Aero orbs drift; the only idle motion besides diagram packets, and off under reduced motion. */
+	--animate-float: float 7s ease-in-out infinite;
+	@keyframes float {
+		0%,
+		100% {
+			transform: translateY(0) rotate(0deg);
+		}
+		50% {
+			transform: translateY(-10px) rotate(4deg);
+		}
+	}
+
+	--text-display: clamp(4.5rem, 16vw, 15rem);
+	--text-display--line-height: 0.82;
+	--text-statement: clamp(2rem, 4.4vw, 4rem);
+	--text-statement--line-height: 1.04;
+}
+
+@layer base {
+	:root {
+		color-scheme: light dark;
+		--page-max: 96rem;
+		--page-gutter: clamp(1rem, 3vw, 2.5rem);
+		/* Inks overprint on paper (multiply); on a dark sheet they glow instead (screen). */
+		--ink-blend: multiply;
+		/* Paper grain: fractal noise as alpha. data: images are allowed by img-src. */
+		--grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+		/* Drum speckle: mostly solid with pinholes, like ink that did not quite take. */
+		--speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.4 0 0 0 -.55'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 .6 1 1 1 1 1 1 1 1 1 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+	}
+	:root[data-theme='dark'] {
+		--ink-blend: screen;
+	}
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme='light']) {
+			--ink-blend: screen;
+		}
+	}
+	:root[data-theme='light'] {
+		color-scheme: light;
+	}
+	:root[data-theme='dark'] {
+		color-scheme: dark;
+	}
+	body {
+		@apply bg-canvas font-sans text-ink antialiased;
+		font-stretch: 100%;
+		font-optical-sizing: auto;
+	}
+	/* The sheet itself: a fixed layer of grain over everything, too faint to touch contrast. */
+	body::after {
+		content: '';
+		position: fixed;
+		inset: 0;
+		z-index: 40;
+		pointer-events: none;
+		background-image: var(--grain);
+		opacity: 0.07;
+		mix-blend-mode: multiply;
+	}
+	:root[data-theme='dark'] body::after {
+		opacity: 0.12;
+		mix-blend-mode: screen;
+		filter: invert(1);
+	}
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme='light']) body::after {
+			opacity: 0.12;
+			mix-blend-mode: screen;
+			filter: invert(1);
+		}
+	}
+	@media (prefers-contrast: more) {
+		body::after {
+			display: none;
+		}
+	}
+	code,
+	kbd,
+	samp,
+	pre,
+	.font-mono {
+		font-stretch: 87.5%;
+	}
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-accent;
+	}
+	::selection {
+		@apply bg-accent text-on-accent;
+	}
+}
+
+/* The page frame: every top-level block sits on the same 4 / 6 / 12 column grid. */
+@utility shell {
+	width: 100%;
+	max-width: var(--page-max);
+	margin-inline: auto;
+	padding-inline: var(--page-gutter);
+}
+@utility cols {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	column-gap: 1rem;
+	@variant md {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		column-gap: 1.5rem;
+	}
+	@variant lg {
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+	}
+}
+
+/* Large text in Archivo's wider cut; condensed for numerals that should not shout sideways. */
+@utility stretch-wide {
+	font-stretch: 105%;
+}
+@utility stretch-condensed {
+	font-stretch: 68%;
+}
+@utility stretch-expanded {
+	font-stretch: 125%;
+}
+
+/* Aero gloss: a lit dome on a saturated base, rim-lit, for stickers and pills. */
+@utility aero-gloss {
+	background:
+		linear-gradient(180deg, oklch(1 0 0 / 0.85) 0%, oklch(1 0 0 / 0.25) 48%, transparent 52%),
+		radial-gradient(120% 90% at 50% 110%, oklch(1 0 0 / 0.55), transparent 60%),
+		var(--gloss-base, var(--color-acid));
+	border: 1px solid oklch(1 0 0 / 0.7);
+	box-shadow:
+		inset 0 -6px 12px oklch(0 0 0 / 0.12),
+		0 6px 18px oklch(0.4 0.1 220 / 0.25);
+	color: var(--color-on-acid);
+}
+/* A soap-bubble orb: rim, highlight and a little sky caught inside. */
+@utility aero-orb {
+	border-radius: 9999px;
+	background:
+		radial-gradient(30% 22% at 32% 26%, oklch(1 0 0 / 0.95), transparent 70%),
+		radial-gradient(70% 70% at 50% 55%, transparent 55%, oklch(1 0 0 / 0.55) 72%, transparent 76%),
+		radial-gradient(
+			100% 100% at 50% 100%,
+			color-mix(in oklch, var(--color-aero) 55%, transparent),
+			transparent 70%
+		),
+		radial-gradient(
+			100% 100% at 30% 20%,
+			color-mix(in oklch, var(--color-acid) 35%, transparent),
+			transparent 60%
+		);
+	box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.5);
+}
+
+/*
+ * Inverse band: a full-bleed dark section. Tokens are restated rather than flipped through
+ * color-scheme, so the band reads the same whichever theme the page is in; in dark themes it
+ * lifts slightly instead of disappearing into the canvas.
+ */
+@utility band {
+	color-scheme: dark;
+	--ink-blend: screen;
+	--color-canvas: oklch(0.17 0 0);
+	--color-surface: oklch(0.22 0 0);
+	--color-ink: oklch(0.97 0 0);
+	--color-muted: oklch(0.72 0 0);
+	--color-line: oklch(0.3 0 0);
+	--color-line-strong: oklch(0.5 0 0);
+	--color-accent: var(--color-acid);
+	--color-on-accent: var(--color-on-acid);
+	background-color: var(--color-canvas);
+	color: var(--color-ink);
+}
+:root[data-theme='dark'] .band {
+	--color-canvas: oklch(0.235 0 0);
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) .band {
+		--color-canvas: oklch(0.235 0 0);
+	}
+}
+
+/*
+ * Case-study body: prose holds a 40rem measure, figures ("plates") break out to the frame.
+ * Second-level headings are numbered /01, /02… by CSS, so authors write plain Markdown.
+ */
+@utility case-body {
+	display: grid;
+	grid-template-columns:
+		[full-start] minmax(0, 1fr)
+		[content-start] min(40rem, 100%)
+		[content-end] minmax(0, 1fr)
+		[full-end];
+	counter-reset: section;
+	& > * {
+		grid-column: content;
+	}
+	& > .plate {
+		grid-column: full;
+	}
+	& > h2 {
+		counter-increment: section;
+	}
+	/* Headings carry a permalink to themselves (mdsvex anchors): read as a heading, not a link. */
+	& > :is(h2, h3) > a {
+		color: inherit;
+		text-decoration: none;
+	}
+	& > :is(h2, h3) > a:hover {
+		text-decoration: underline;
+		text-decoration-color: var(--color-accent);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.15em;
+	}
+	& > h2::before {
+		content: '/' counter(section, decimal-leading-zero);
+		display: block;
+		margin-bottom: 0.25rem;
+		font-family: var(--font-mono);
+		font-stretch: 87.5%;
+		font-size: 0.75rem;
+		font-weight: 400;
+		letter-spacing: 0.02em;
+		color: var(--color-accent);
+	}
+}
+
+/* Typography follows the theme tokens, so system, light and dark all stay legible. */
+@utility prose-themed {
+	--tw-prose-body: var(--color-ink);
+	--tw-prose-headings: var(--color-ink);
+	--tw-prose-lead: var(--color-muted);
+	--tw-prose-links: var(--color-accent);
+	--tw-prose-bold: var(--color-ink);
+	--tw-prose-counters: var(--color-muted);
+	--tw-prose-bullets: var(--color-muted);
+	--tw-prose-hr: var(--color-line);
+	--tw-prose-quotes: var(--color-ink);
+	--tw-prose-quote-borders: var(--color-line);
+	--tw-prose-captions: var(--color-muted);
+	--tw-prose-code: var(--color-ink);
+	--tw-prose-th-borders: var(--color-line);
+	--tw-prose-td-borders: var(--color-line);
+}
+
+/* Motion: snap, don't float. Cross-document navigations crossfade; index rows track their data. */
+@view-transition {
+	navigation: auto;
+}
+::view-transition-group(*) {
+	animation-duration: 180ms;
+	animation-timing-function: var(--ease-snap);
+}
+.index-row {
+	view-transition-name: match-element;
+	view-transition-class: index-row;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+	.animate-float {
+		animation: none;
+	}
+}
+:root[data-motion='reduce'] {
+	view-transition-name: none;
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/*
+ * Riso overprint for big type: the element prints in the accent ink, and a second pass in pink
+ * (`data-ink`, the same text) lands slightly off register on top. The pass is hidden from
+ * assistive technology (`content: … / ""`), so the heading is read once.
+ */
+@utility riso-overprint {
+	position: relative;
+	isolation: isolate;
+	color: var(--ink-1, var(--color-ink));
+	mask-image: var(--speckle);
+	mask-size: 240px;
+	&::after {
+		content: attr(data-ink) / '';
+		position: absolute;
+		inset: 0;
+		color: var(--ink-2, var(--color-acid));
+		mix-blend-mode: var(--ink-blend);
+		transform: translate(0.04em, 0.028em);
+		pointer-events: none;
+	}
+}
+/* A single decorative ink: speckled, overprinting whatever is beneath it. */
+@utility riso-ink {
+	color: var(--ink-1, var(--color-acid));
+	mix-blend-mode: var(--ink-blend);
+	mask-image: var(--speckle);
+	mask-size: 240px;
+}
+
+/*
+ * Crop marks: hairline corner ticks just outside the trim, as on a printer's plate. The marks sit
+ * 16px out with a 6px gap, inside the page gutter, so they never cause horizontal scroll.
+ */
+@utility crop-marks {
+	position: relative;
+	&::before {
+		content: '';
+		position: absolute;
+		inset: -16px;
+		pointer-events: none;
+		--mark: linear-gradient(var(--color-line-strong), var(--color-line-strong));
+		background:
+			var(--mark) left 0 top 16px / 10px 1px no-repeat,
+			var(--mark) left 16px top 0 / 1px 10px no-repeat,
+			var(--mark) right 0 top 16px / 10px 1px no-repeat,
+			var(--mark) right 16px top 0 / 1px 10px no-repeat,
+			var(--mark) left 0 bottom 16px / 10px 1px no-repeat,
+			var(--mark) left 16px bottom 0 / 1px 10px no-repeat,
+			var(--mark) right 0 bottom 16px / 10px 1px no-repeat,
+			var(--mark) right 16px bottom 0 / 1px 10px no-repeat;
+	}
+}
+
+/*
+ * Paper. Every page prints as an A4 sheet with running heads and folios in the margin boxes;
+ * controls, motion and the grid overlay stay on screen, colour falls back to ink on white, and
+ * external links are spelled out because paper cannot be clicked.
+ */
+@page {
+	size: A4;
+	margin: 18mm 16mm 20mm;
+	@top-left {
+		content: 'RelleSoft · Index of work';
+		font:
+			400 7pt 'Martian Mono Variable',
+			ui-monospace,
+			monospace;
+		font-stretch: 87.5%;
+		color: #6b6b6b;
+	}
+	@top-right {
+		content: 'rellesoft.com';
+		font:
+			400 7pt 'Martian Mono Variable',
+			ui-monospace,
+			monospace;
+		font-stretch: 87.5%;
+		color: #6b6b6b;
+	}
+	@bottom-right {
+		content: counter(page) ' / ' counter(pages);
+		font:
+			400 7pt 'Martian Mono Variable',
+			ui-monospace,
+			monospace;
+		font-stretch: 87.5%;
+		color: #6b6b6b;
+	}
+}
+
+@media print {
+	:root,
+	:root[data-theme] {
+		color-scheme: light;
+		--page-gutter: 0;
+		--ink-blend: multiply;
+		/* Paper is not a screen: tighten every Tailwind space at once. */
+		--spacing: 0.17rem;
+		--color-canvas: oklch(1 0 0);
+	}
+	body {
+		font-size: 10pt;
+	}
+	body::after {
+		display: none;
+	}
+	.band {
+		color-scheme: light;
+		--ink-blend: multiply;
+		--color-canvas: transparent;
+		--color-ink: oklch(0.17 0 0);
+		--color-muted: oklch(0.47 0 0);
+		--color-line: oklch(0.88 0 0);
+		border-block: 1px solid var(--color-ink);
+	}
+	a[rel~='external']::after {
+		content: ' ⟨' attr(href) '⟩';
+		font-family: var(--font-mono);
+		font-size: 0.75em;
+		color: var(--color-muted);
+		word-break: break-all;
+	}
+	[data-packet] {
+		display: none;
+	}
+	h1,
+	h2,
+	h3,
+	figcaption {
+		break-after: avoid;
+	}
+	tr,
+	li,
+	dl,
+	.crop-marks {
+		break-inside: avoid;
+	}
+	.index-row {
+		background: none !important;
+		view-transition-name: none;
+	}
+}

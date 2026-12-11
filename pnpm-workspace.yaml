@@ -1,0 +1,5 @@
+allowBuilds:
+  workerd: true
+  esbuild: true
+  lefthook: false
+engineStrict: true

@@ -1,0 +1,17 @@
+# Install hooks once with: pnpm exec lefthook install
+pre-commit:
+  parallel: true
+  jobs:
+    - name: format
+      glob: '*.{ts,js,svelte,css,md,json,yml,yaml}'
+      run: pnpm exec prettier --check {staged_files}
+    - name: lint
+      glob: '*.{ts,js,svelte}'
+      run: pnpm exec eslint --max-warnings=0 {staged_files}
+
+pre-push:
+  jobs:
+    - name: check
+      run: pnpm check
+    - name: unit
+      run: pnpm exec vitest --run
