@@ -7,7 +7,9 @@ const ROUTES = [
 	'/work/repo2',
 	'/work/rellesoft-portfolio',
 	'/work/tc4c',
-	'/work/doorhunter'
+	'/work/doorhunter',
+	'/work/mpls-dashboard',
+	'/work/portfolio-v2'
 ] as const;
 
 function collectConsoleErrors(page: Page): string[] {

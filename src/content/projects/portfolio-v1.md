@@ -33,3 +33,4 @@ built from scratch. The repository opened on 26 December 2023 and its last commi
 [This site](/work/rellesoft-portfolio) is the same job done again: SvelteKit instead of one
 script, a schema that every project must pass before the build succeeds, and automated
 accessibility checks in CI.
+In between came [Portfolio v2](/work/portfolio-v2), a Next.js site with a blog written in Sanity.
