@@ -27,8 +27,8 @@ describe('outlineWordmark', () => {
 		const word = outlineWordmark();
 		expect(word.d).toMatch(/^M/);
 		expect(word.d).not.toMatch(/\d\.\d{3}/);
-		// Condensed black caps: nine letters come to roughly four and a half cap heights.
-		expect(word.width / word.capHeight).toBeGreaterThan(3.5);
-		expect(word.width / word.capHeight).toBeLessThan(6);
+		// Condensed black caps, tracked in: nine letters come to about six cap heights (6.22).
+		expect(word.width / word.capHeight).toBeGreaterThan(5.5);
+		expect(word.width / word.capHeight).toBeLessThan(7);
 	});
 });

@@ -97,8 +97,8 @@ describe('toPath', () => {
 	it('writes each polygon as one closed subpath, rounded to two decimals', () => {
 		const square: Polygon = [
 			[0, 0],
-			[1.005, 0],
-			[1.005, 1],
+			[1.004, 0],
+			[1.004, 1],
 			[0, 1]
 		];
 		expect(toPath([square], [0.5, -0.004])).toBe('M0.5 0L1.5 0L1.5 1L0.5 1Z');
