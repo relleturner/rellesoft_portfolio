@@ -14,16 +14,15 @@ order: 45
 
 <script>
 	import SystemDiagram from '#lib/ui/diagram/SystemDiagram.svelte';
-	import Figure from '#lib/ui/case/Figure.svelte';
 	import { mplsDashboard } from '../diagrams/mpls-dashboard.ts';
-	import cards from '#lib/assets/projects/mpls-dashboard-cards.webp';
 </script>
 
 <!--
 	Sources: the two public repositories (relleturner/mpls-dashboard and
 	relleturner/mpls-dashboard-server: source and commit history), the Bruno collection kept beside
 	them, and the "Minneapolis Civic Dashboard" and "LRT Visualizer" posts (21 June 2025) on the
-	Portfolio v2 blog. The figure was captured from a local run of the source on 2026-12-11.
+	Portfolio v2 blog. The section on running it again is from a local run of the source on
+	2026-12-11.
 -->
 
 A dashboard for one city, built to tell stories about Minneapolis "both the good and the bad" with
@@ -59,18 +58,9 @@ each live in a single standing layer.
 
 ## Running it again
 
-<Figure
-	figure={2}
-	caption="The dashboard, run from its source on 11 December 2026"
-	credit="Live counts from the city's ArcGIS services at the time of capture. Two cards come up empty."
-	src={cards}
-	alt="The mpls-dashboard page: a frosted panel over a blurred photograph of Minneapolis, titled mpls-dashboard, with a greeting card for Friday and five stat cards. Crimes reported reads 454, 311 calls 0, police incidents 221, confirmed fires is blank and construction permit value reads $0."
-	width={1440}
-	height={900}
-/>
-
-Nearly a year and a half after the last commit, the dashboard still starts with no keys and no
-setup beyond installing its dependencies, and three of its five cards still fill. The other two
+Run again from its source on 11 December 2026, nearly a year and a half after the last commit,
+the dashboard still starts with no keys and no setup beyond installing its dependencies. Crimes and
+police incidents still come back with counts for the week, and the 311 card reads 0. The other two
 have drifted from the city's data. There is no confirmed-fires layer under the name the server
 builds for 2026, and the error passes through as the response, so the card is blank. The permit
 layer rejects the field the query asks for; the server catches the failure and returns nothing,
