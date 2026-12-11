@@ -28,6 +28,22 @@ describe('ProjectFrontmatterSchema', () => {
 		expect(parsed).toMatchObject({ links: [], order: 100, draft: false });
 	});
 
+	it('defaults the hero plate to the seeded halftone, and takes a card motif', () => {
+		expect(ProjectFrontmatterSchema.parse(valid).plate).toEqual({ motif: 'seeded' });
+		expect(ProjectFrontmatterSchema.parse({ ...valid, plate: {} }).plate).toEqual({
+			motif: 'seeded'
+		});
+		expect(ProjectFrontmatterSchema.parse({ ...valid, plate: { motif: 'card' } }).plate).toEqual({
+			motif: 'card'
+		});
+		expect(
+			ProjectFrontmatterSchema.safeParse({ ...valid, plate: { motif: 'tarot' } }).success
+		).toBe(false);
+		expect(
+			ProjectFrontmatterSchema.safeParse({ ...valid, plate: { motif: 'card', foil: true } }).success
+		).toBe(false);
+	});
+
 	it('rejects unknown keys so typos in frontmatter cannot pass silently', () => {
 		expect(ProjectFrontmatterSchema.safeParse({ ...valid, stauts: 'active' }).success).toBe(false);
 	});
