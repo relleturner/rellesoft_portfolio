@@ -335,7 +335,10 @@
 	{@attach press}
 >
 	<div
-		class="frame crop-marks relative col-start-1 row-start-1 aspect-[4/3] md:aspect-[16/9] lg:col-[5/span_8] lg:aspect-[2/1] print:aspect-[3/1]"
+		class={[
+			'frame crop-marks relative col-start-1 row-start-1 aspect-[4/3] md:aspect-[16/9] lg:col-[5/span_8] lg:aspect-[2/1]',
+			plate.card ? 'print:aspect-[2/1]' : 'print:aspect-[3/1]'
+		]}
 	>
 		{@render registration('absolute -top-7 left-1/2 -translate-x-1/2')}
 		<svg
@@ -386,7 +389,9 @@
 		></span>
 	{/if}
 
-	<div class="col-start-1 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 lg:col-[5/span_8]">
+	<div
+		class="col-start-1 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 lg:col-[5/span_8] print:mt-7"
+	>
 		<svg viewBox="0 0 {PATCHES.length * 18} 10" class="h-2.5 w-auto shrink-0">
 			{#each PATCHES as patch, index (index)}
 				<g class="patch">
