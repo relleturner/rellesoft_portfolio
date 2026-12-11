@@ -10,6 +10,8 @@ links:
   - label: Source
     href: https://github.com/relleturner/TradingCardsForChange
 order: 40
+plate:
+  motif: card
 ---
 
 <script>
