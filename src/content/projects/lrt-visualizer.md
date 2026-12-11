@@ -5,6 +5,8 @@ status: coming-soon
 year: 2027
 stack: [Next.js, Three.js]
 order: 50
+plate:
+  motif: transit
 ---
 
 <!--

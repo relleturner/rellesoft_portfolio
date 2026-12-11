@@ -12,6 +12,8 @@ links:
   - label: itch.io
     href: https://rellsoft.itch.io/
 order: 60
+plate:
+  motif: cartridges
 ---
 
 Two games made for jams between December 2020 and February 2021, both in Unity with every model

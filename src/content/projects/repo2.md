@@ -11,6 +11,8 @@ links:
   - label: Source
     href: https://github.com/relleturner/RepOxygen
 order: 10
+plate:
+  motif: signal
 ---
 
 <script>
