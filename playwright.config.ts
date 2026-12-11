@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+// E2E_PORT lets parallel worktrees each run the suite against their own build: a shared port
+// with reuseExistingServer would quietly test another checkout's server.
+const PORT = Number(process.env.E2E_PORT ?? 4173);
 
 export default defineConfig({
 	testDir: 'e2e',
@@ -16,7 +18,7 @@ export default defineConfig({
 	],
 	// Runs the real Workers runtime (workerd) against the production build.
 	webServer: {
-		command: 'pnpm build && pnpm preview',
+		command: `pnpm build && pnpm exec wrangler dev --port ${String(PORT)}`,
 		port: PORT,
 		reuseExistingServer: !process.env.CI,
 		timeout: 180_000
