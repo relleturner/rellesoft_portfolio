@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-svelte';
 import { MemoryStorage } from '#lib/adapters/storage/memory-storage.ts';
 import { issuePosition } from '#lib/domain/issue.ts';
 import { buildIndex } from '#lib/domain/project-index.ts';
+import type { PlateMotif } from '#lib/domain/project.ts';
 import { createPreferencesStore } from '#lib/features/preferences/preferences.ts';
 import Writeup from '#lib/testing/case-writeup.md';
 import { projectFixture } from '#lib/testing/fixtures.ts';
@@ -18,11 +19,11 @@ const index = buildIndex([
 	projectFixture({ slug: 'gamma', title: 'Gamma', order: 3 })
 ]);
 
-async function plate(motion: 'system' | 'reduce', card = false) {
+async function plate(motion: 'system' | 'reduce', motif?: PlateMotif) {
 	const preferences = createPreferencesStore({ storage: new MemoryStorage() });
 	preferences.setMotion(motion);
 	const source = {
-		...projectFixture({ slug: 'tc4c', ...(card && { plate: { motif: 'card' as const } }) }),
+		...projectFixture({ slug: 'tc4c', ...(motif && { plate: { motif } }) }),
 		number: '03',
 		of: 7
 	};
@@ -43,10 +44,41 @@ describe('Plate', () => {
 		expect(seeded.press()?.dataset.motif).toBe('seeded');
 		await seeded.screen.unmount();
 
-		const card = await plate('system', true);
+		const card = await plate('system', 'card');
 		expect(card.press()?.dataset.motif).toBe('card');
 		expect(card.press()?.querySelector('.card-in')).not.toBeNull();
 		expect(card.press()?.querySelector('.sheen')).not.toBeNull();
+	});
+
+	it.each([
+		['signal', '.pulse'],
+		['world', '.rise'],
+		['gate', '.draw'],
+		['city', '.pop'],
+		['transit', '.run'],
+		['cartridges', '.drop'],
+		['browser', '.drop'],
+		['schema', '.draw'],
+		['mark', '.extrude']
+	] as const)('prints the %s subject when the record names it', async (motif, part) => {
+		const { press } = await plate('system', motif);
+		expect(press()?.dataset.motif).toBe(motif);
+		expect(press()?.querySelector(part)).not.toBeNull();
+	});
+
+	it('runs a loop only while the plate is live, and never under reduced motion', async () => {
+		const moving = await plate('system', 'transit');
+		await expect.poll(() => moving.press()?.hasAttribute('data-live')).toBe(true);
+		await moving.screen.unmount();
+
+		const still = await plate('reduce', 'transit');
+		await expect.poll(() => still.press()?.hasAttribute('data-inked')).toBe(true);
+		expect(still.press()?.hasAttribute('data-live')).toBe(false);
+		await still.screen.unmount();
+
+		const quiet = await plate('system', 'gate');
+		await expect.poll(() => quiet.press()?.hasAttribute('data-inked')).toBe(true);
+		expect(quiet.press()?.hasAttribute('data-live')).toBe(false);
 	});
 
 	it('prints at once, without the build-in, when motion is reduced', async () => {
