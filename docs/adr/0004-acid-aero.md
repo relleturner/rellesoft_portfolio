@@ -47,6 +47,16 @@ The site is set as an issue of a magazine, printed in black plus one fluorescent
   Sort controls print as plain header text, because Chromium drops form controls from a `<thead>`
   it repeats on later pages.
 
+## Addendum: the mark (2026-12-10)
+
+The RelleSoft mark keeps the owner's bitmap RS (2026-10-24) and its isometric extrusion, now
+generated from one typed module (`src/lib/brand`) instead of stacked copies, and painted as true
+prisms. **Mark Mono** is the primary: one ink, a solid face, the extrusion hatched along its
+depth axis, in `currentColor` so the same file prints black on paper and paper under a dark
+colour scheme. The two-ink acid and the aero renderings stay in `static/brand` for colour work.
+The favicon is the bitmap itself, flat, because isometric cells fall below a pixel at tab size.
+`pnpm brand` regenerates the set, and a test fails if `static/` drifts from the generator.
+
 ## Consequences
 
 - One spot ink keeps the system to two decisions: black type, and acid as fill. A second ink

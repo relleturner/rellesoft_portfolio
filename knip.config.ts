@@ -12,9 +12,10 @@ const config: KnipConfig = {
 		// Loaded through import.meta.glob, which knip does not follow.
 		'src/content/**/*.md',
 		'e2e/**/*.e2e.ts',
-		'src/**/*.{spec,test-d}.ts'
+		'src/**/*.{spec,test-d}.ts',
+		'scripts/*.ts'
 	],
-	project: ['src/**/*.{ts,svelte,md,css}', 'e2e/**/*.ts'],
+	project: ['src/**/*.{ts,svelte,md,css}', 'e2e/**/*.ts', 'scripts/*.ts'],
 	compilers: {
 		// Markdown content can import components and diagrams (mdsvex), CSS imports fonts.
 		md: scripts,

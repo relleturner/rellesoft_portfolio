@@ -2,7 +2,6 @@
 	import './layout.css';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import favicon from '#lib/assets/favicon.svg';
 	import { browserStorage } from '#lib/adapters/storage/browser-storage.ts';
 	import { providePreferences } from '#lib/di/context.ts';
 	import {
@@ -43,7 +42,8 @@
 <svelte:window onkeydown={onKeydown} />
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 </svelte:head>
 
 <a
