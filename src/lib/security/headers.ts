@@ -17,6 +17,21 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = Object.freeze(
 	'X-Content-Type-Options': 'nosniff'
 });
 
+/**
+ * Adds the directives of `extra` that `policy` does not already set. SvelteKit writes its own
+ * policy on Worker-rendered pages, which may already carry `base-uri` and the like; repeating a
+ * directive makes the browser log a warning and ignore the repeat.
+ */
+export function mergeCsp(policy: string, extra: string): string {
+	const name = (directive: string): string => directive.trim().split(/\s+/)[0]?.toLowerCase() ?? '';
+	const present = new Set(policy.split(';').map(name).filter(Boolean));
+	const added = extra
+		.split(';')
+		.map((directive) => directive.trim())
+		.filter((directive) => directive !== '' && !present.has(name(directive)));
+	return [policy.trim().replace(/;$/, ''), ...added].filter(Boolean).join('; ');
+}
+
 /** Parses the global (`/*`) block of a Cloudflare `_headers` file. */
 export function parseGlobalHeaders(file: string): Record<string, string> {
 	const headers: Record<string, string> = {};

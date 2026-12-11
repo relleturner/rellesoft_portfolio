@@ -9,6 +9,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { packIco } from '../src/lib/brand/ico.ts';
 import { aeroTile, brandFiles } from '../src/lib/brand/marks.ts';
 import { outlineWordmark } from '../src/lib/brand/wordmark.ts';
 
@@ -38,6 +39,18 @@ try {
 		await write(path, await page.screenshot({ omitBackground: true }));
 		await page.close();
 	}
+	// favicon.ico for browsers that still ask for it, from the same SVG as the tab icon.
+	const favicon = brandFiles(outlineWordmark())['favicon.svg'] ?? '';
+	const images = [];
+	for (const size of [16, 32, 48]) {
+		const page = await browser.newPage({ viewport: { width: size, height: size } });
+		await page.setContent(
+			`<body style="margin:0">${favicon.replace('<svg ', `<svg width="${String(size)}" height="${String(size)}" `)}</body>`
+		);
+		images.push({ size, png: await page.screenshot({ omitBackground: true }) });
+		await page.close();
+	}
+	await write('favicon.ico', packIco(images));
 } finally {
 	await browser.close();
 }

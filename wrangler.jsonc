@@ -8,6 +8,12 @@
 		"binding": "ASSETS",
 		"directory": ".svelte-kit/cloudflare"
 	},
+	// The apex (ADR 0005). The Matrix delegation Worker keeps rellesoft.com/.well-known/matrix/*:
+	// the more specific route wins. Rollback is removing this route.
+	"routes": [{ "pattern": "rellesoft.com/*", "zone_name": "rellesoft.com" }],
+	// Local dev would otherwise present requests as the route's host, and the apex rules
+	// (src/lib/edge/apex.ts) would send every local 404 to RepO₂.
+	"dev": { "host": "localhost" },
 	"workers_dev": true,
 	"preview_urls": true
 }

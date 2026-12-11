@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+
+# RepO₂ moved from this apex to signal.rellesoft.com on 2026-12-11; its registry is listed there.
+Sitemap: https://signal.rellesoft.com/registry/sitemap.xml

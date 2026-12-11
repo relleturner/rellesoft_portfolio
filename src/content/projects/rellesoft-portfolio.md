@@ -1,6 +1,6 @@
 ---
 title: rellesoft.com
-summary: This site. A prerendered SvelteKit app on Cloudflare Workers, built around typed ports and adapters with content validated at build time.
+summary: This site. A mostly prerendered SvelteKit app on Cloudflare Workers, built around typed ports and adapters with content validated at build time.
 status: active
 year: 2026
 stack: [SvelteKit, Svelte 5, TypeScript, Tailwind CSS, Zod, Zustand, Cloudflare Workers]
@@ -35,8 +35,9 @@ places where boring is a feature.
 Nothing on this site is fetched at request time. The composition root globs every case study into
 the Markdown repository, which checks each frontmatter block against a Zod schema and throws with
 every problem listed, and a diagram like this one is a typed module that validates itself on import.
-Routes only see the `ProjectRepository` port, every page is prerendered to static HTML, and CI ships
-it to a Cloudflare Worker only after the verify job passes, with the same security headers on static
+Routes only see the `ProjectRepository` port, and every page but the front is prerendered to static
+HTML. The front page is rendered by the Worker, so that the old share links of RepO₂, which used to
+live at this address, can be sent on to its new one. CI ships it to a Cloudflare Worker only after the verify job passes, with the same security headers on static
 files and on the Worker's own responses.
 
 <SystemDiagram diagram={rellesoftPortfolio} />
