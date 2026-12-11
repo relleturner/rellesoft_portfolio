@@ -20,7 +20,8 @@ order: 900
 
 The previous apex was an art piece: [RepO₂](/work/repo2)'s Garden, which now lives at
 signal.rellesoft.com. This one is a portfolio: fast, legible, and boring in the places where boring
-is a feature.
+is a feature. It is the third, after [Portfolio v1](/work/portfolio-v1) and
+[Portfolio v2](/work/portfolio-v2).
 
 ## How it is put together
 
