@@ -11,7 +11,7 @@ under the apex:
 
 - share links such as `/?gilt&at=…`;
 - link-card images under `/og/*`;
-- signal reads at `/api/signal`, polled by open tabs and a desktop wallpaper;
+- signal reads at `/api/signal`, polled by open tabs;
 - agent pages at `/llms.txt` and `/registry`.
 
 RepO₂ prepared for exactly this move (its `docs/SUBDOMAIN.md`, lane C-498). It wrote the redirect
