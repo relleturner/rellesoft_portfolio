@@ -69,12 +69,12 @@ each live in a single standing layer.
 	height={900}
 />
 
-Nearly a year and a half after the last commit, the dashboard still starts with no keys and no setup beyond
-installing its dependencies, and three of its five cards still fill. The other two show the cost
-of depending on someone else's names. There is no confirmed-fires layer under the name the server
+Nearly a year and a half after the last commit, the dashboard still starts with no keys and no
+setup beyond installing its dependencies, and three of its five cards still fill. The other two
+have drifted from the city's data. There is no confirmed-fires layer under the name the server
 builds for 2026, and the error passes through as the response, so the card is blank. The permit
-layer rejects the field the query asks for; the server catches the failure and returns
-nothing, which the card prints as $0.
+layer rejects the field the query asks for; the server catches the failure and returns nothing,
+which the card prints as $0.
 
 ## Where it was headed
 
@@ -83,7 +83,7 @@ Prisma and PostgreSQL under study for storing history, so that trends could be t
 It was also meant to feed the [LRT visualizer](/work/lrt-visualizer): that project's post has its
 data arriving through the civic dashboard's server. The source shows the next steps already
 started. A service counts the week's PurpleAir sensor readings with an air quality index under 50,
-written but not yet routed. A Recharts chart component is in the tree, its use commented out, and a
-react-three-fiber canvas holds a placeholder cube where a map would go.
+written but not yet routed. A Recharts chart component is in the tree, its use commented out, and
+an `InteractiveMap` component holds a react-three-fiber canvas with a placeholder cube.
 
 <!-- TODO(relle): why the work stopped after 24 July 2025, if worth saying. -->

@@ -53,14 +53,14 @@ animate it in with Motion. The home page needs no content and is a client compon
   800 pixels wide in the format the browser prefers. Each post also writes its own Open Graph and
   Twitter card, with its main image cropped to 1200 by 630.
 
-## Built in the open
+## In the commit history
 
-The commit history reads as a list of the details that make a site feel finished. A new header
-with a mobile navigation and a route indicator arrived in early June 2025, then a light mode on
-6 June, following the system's colour scheme, and Open Graph images the next day. A Firefox flicker
-on the home page was fixed on 9 June, a 404 page came on 25 June, and on 28 June the hero logo was
-given a height in rem to address concerns about its Largest Contentful Paint. A skills section, with tabs
-for front end, back end and tools, was the last feature, in July.
+Most of the history is finishing work. A new header with a mobile navigation and a route indicator
+arrived in early June 2025, then a light mode on 6 June that follows the system's colour scheme,
+and Open Graph images the next day. A Firefox flicker on the home page was fixed on 9 June, a 404
+page came on 25 June, and on 28 June the hero logo was given a height in rem to address concerns
+about its Largest Contentful Paint. A skills section, with tabs for front end, back end and tools,
+was the last feature, in July.
 
 <Figure
 	figure={2}
