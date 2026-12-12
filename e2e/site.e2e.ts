@@ -10,7 +10,6 @@ const ROUTES = [
 	'/work/doorhunter',
 	'/work/mpls-dashboard',
 	'/work/portfolio-v2',
-	'/work/gatehouse',
 	'/work/lrt-visualizer',
 	'/work/game-jams',
 	'/work/portfolio-v1'
@@ -218,7 +217,6 @@ test.describe('case study as an issue', () => {
 		const subjects = {
 			repo2: 'signal',
 			doorhunter: 'world',
-			gatehouse: 'gate',
 			tc4c: 'card',
 			'mpls-dashboard': 'city',
 			'lrt-visualizer': 'transit',

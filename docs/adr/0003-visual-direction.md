@@ -13,7 +13,7 @@ them answer different questions:
   index renders the domain model rather than decorating it. Its risk is reading as a template.
 - **D. Live Systems** tells each project through a diagram of the system itself. The research found
   that engineering patterns (system diagrams, docs pages, command menus) are almost absent from
-  portfolios, and RepO₂, Doorhunter and Gatehouse are systems whose interest is their architecture.
+  portfolios, and RepO₂ and Doorhunter are systems whose interest is their architecture.
 
 ## Decision
 

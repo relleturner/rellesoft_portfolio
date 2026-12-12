@@ -31,7 +31,6 @@
 	import Cartridges from './plate/Cartridges.svelte';
 	import City from './plate/City.svelte';
 	import Field from './plate/Field.svelte';
-	import Gate from './plate/Gate.svelte';
 	import MarkProof from './plate/MarkProof.svelte';
 	import Schema from './plate/Schema.svelte';
 	import SignalField from './plate/SignalField.svelte';
@@ -213,8 +212,6 @@
 				<SignalField id={uid} of={subject} {plate} />
 			{:else if subject?.motif === 'world'}
 				<World id={uid} of={subject} {plate} />
-			{:else if subject?.motif === 'gate'}
-				<Gate id={uid} of={subject} {plate} />
 			{:else if subject?.motif === 'city'}
 				<City id={uid} of={subject} {plate} />
 			{:else if subject?.motif === 'transit'}
@@ -390,8 +387,9 @@
 	.numeral {
 		transition-delay: 300ms;
 	}
+	/* The slug line is text: it wipes in through a clip, never a fade, so its contrast holds on every frame. */
 	.slug {
-		transition-delay: 520ms;
+		transition: clip-path 420ms var(--ease-snap) 520ms;
 	}
 	.patch:nth-child(2) {
 		transition-delay: 40ms;
@@ -424,9 +422,11 @@
 	 */
 	@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
 		.press:not([data-inked]) :global(:is(.ink, .drop, .pop, .rise)),
-		.press:not([data-inked]) .patch,
-		.press:not([data-inked]) .slug {
+		.press:not([data-inked]) .patch {
 			opacity: 0;
+		}
+		.press:not([data-inked]) .slug {
+			clip-path: inset(0 100% 0 0);
 		}
 		.press:not([data-inked]) :global(.ink-key) {
 			transform: translateY(-18px);
@@ -490,6 +490,7 @@
 			opacity: 1 !important;
 			transform: none !important;
 			stroke-dashoffset: 0 !important;
+			clip-path: none !important;
 			transition: none !important;
 		}
 		.press :global(.loop) {

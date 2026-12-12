@@ -16,7 +16,6 @@ import { browser } from './plate/browser.ts';
 import { card } from './plate/card.ts';
 import { cartridges } from './plate/cartridges.ts';
 import { city } from './plate/city.ts';
-import { gate } from './plate/gate.ts';
 import { mark } from './plate/mark.ts';
 import {
 	DARKEST,
@@ -56,7 +55,6 @@ const SUBJECTS = {
 	card,
 	signal,
 	world,
-	gate,
 	city,
 	transit,
 	cartridges,

@@ -31,7 +31,7 @@ describe('plateFor', () => {
 	});
 
 	it('sets black at 45° and the spot a third of the way round, in a different field', () => {
-		for (const slug of ['repo2', 'tc4c', 'doorhunter', 'gatehouse', 'kiln', 'game-jams']) {
+		for (const slug of ['repo2', 'tc4c', 'doorhunter', 'mpls-dashboard', 'kiln', 'game-jams']) {
 			const plate = plateFor(source({ slug }));
 			expect(plate.key.angle).toBe(45);
 			expect([15, 75]).toContain(plate.spot.angle);
@@ -40,7 +40,7 @@ describe('plateFor', () => {
 	});
 
 	it('keeps every tint level on the scale and every field on the sheet', () => {
-		for (const slug of ['repo2', 'tc4c', 'doorhunter', 'gatehouse', 'kiln', 'game-jams']) {
+		for (const slug of ['repo2', 'tc4c', 'doorhunter', 'mpls-dashboard', 'kiln', 'game-jams']) {
 			const plate = plateFor(source({ slug }));
 			for (const screen of [plate.key, plate.spot]) {
 				for (const level of levels(screen.field)) {

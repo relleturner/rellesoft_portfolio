@@ -56,8 +56,6 @@ drawn in layers from a seed.
   behaviour can be replayed from fixtures.
 - **One home for SQL.** Drizzle schema, reviewed migrations and the ledger writer live in a single
   package; cross-package architecture rules are enforced by tests.
-- **Ornament is optional.** A types-only plugin seam lets a separate plugins checkout decorate the
-  page and the server. With none present, RepO₂ builds, tests and runs as it is.
 - **An agent farm, not yet running.** A control plane and gateway are being built beside the
   observer. Their reducer is pure and fails loudly on any event it cannot apply; nothing in the
   application has run a model yet.

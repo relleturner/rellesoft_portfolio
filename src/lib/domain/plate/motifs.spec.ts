@@ -4,17 +4,15 @@ import { projectFixture } from '#lib/testing/fixtures.ts';
 import { plateFor, type PlateSubject } from '../plate.ts';
 import { CARTRIDGE, SPRITE_SIZE } from './cartridges.ts';
 import { CITY_CARD, CITY_PANEL } from './city.ts';
-import { GATE } from './gate.ts';
 import { SCHEMA_FIELDS } from './schema.ts';
 import { DARKEST, PLATE_HEIGHT, PLATE_WIDTH, SAFE, type Box } from './shared.ts';
 import { RUN, TRUNK } from './transit.ts';
 
-const SLUGS = ['repo2', 'doorhunter', 'gatehouse', 'mpls-dashboard', 'lrt-visualizer', 'a', 'zz'];
+const SLUGS = ['repo2', 'doorhunter', 'tc4c', 'mpls-dashboard', 'lrt-visualizer', 'a', 'zz'];
 const STATUSES = ['active', 'shipped', 'experiment', 'coming-soon', 'archived'] as const;
 const MOTIFS = [
 	'signal',
 	'world',
-	'gate',
 	'city',
 	'transit',
 	'cartridges',
@@ -88,7 +86,7 @@ describe('plate subjects', () => {
 		}
 	});
 
-	it.each(['world', 'gate', 'city', 'cartridges', 'browser', 'schema', 'mark'] as const)(
+	it.each(['world', 'city', 'cartridges', 'browser', 'schema', 'mark'] as const)(
 		'keeps the %s object inside the narrowest crop',
 		(motif) => {
 			for (const slug of SLUGS) inside(subject(motif, slug).box, SAFE);
@@ -135,29 +133,6 @@ describe('world', () => {
 					expect(within([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], island.top)).toBe(true);
 				}
 			}
-		}
-	});
-});
-
-describe('gate', () => {
-	it('mirrors only what a reader may see', () => {
-		for (const slug of SLUGS) {
-			const { lines, hold } = subject('gate', slug);
-			const newest = lines.at(-1);
-			expect(newest?.speaker.kind).toBe('visitor');
-			expect(newest?.mirrored).toBe(false);
-			lines.forEach((line, index) => {
-				if (line.speaker.kind === 'house') expect(line.mirrored).toBe(false);
-				if (line.speaker.kind === 'greeter') {
-					expect(lines[index - 1]?.speaker.kind).toBe('visitor');
-					expect(line.mirrored).toBe(lines[index - 1]?.mirrored);
-				}
-			});
-			expect(hold.elapsed).toBeGreaterThan(0);
-			expect(hold.elapsed).toBeLessThan(1);
-			expect(hold.x).toBe(GATE.x);
-			expect(hold.y).toBeLessThan(GATE.base);
-			expect(hold.y).toBeGreaterThan(GATE.spring);
 		}
 	});
 });

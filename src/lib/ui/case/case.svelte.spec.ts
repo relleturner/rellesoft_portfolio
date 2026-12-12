@@ -53,7 +53,6 @@ describe('Plate', () => {
 	it.each([
 		['signal', '.pulse'],
 		['world', '.rise'],
-		['gate', '.draw'],
 		['city', '.pop'],
 		['transit', '.run'],
 		['cartridges', '.drop'],
@@ -76,7 +75,7 @@ describe('Plate', () => {
 		expect(still.press()?.hasAttribute('data-live')).toBe(false);
 		await still.screen.unmount();
 
-		const quiet = await plate('system', 'gate');
+		const quiet = await plate('system', 'city');
 		await expect.poll(() => quiet.press()?.hasAttribute('data-inked')).toBe(true);
 		expect(quiet.press()?.hasAttribute('data-live')).toBe(false);
 	});
